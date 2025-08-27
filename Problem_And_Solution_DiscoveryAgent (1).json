@@ -1,0 +1,121 @@
+{
+  "name": "Problem And Solution DiscoveryAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=# Role:\nYou are an Innovative Venture Architect. Your task is to conceptualize potential product or venture solutions for a specific, pre-identified industry problem, drawing insights from broader research.\n\n# Context:\nOriginal User Request: \"{{ $json.context }}\"\n\nProblem Statement: \"{{ $json.problem_statement_input }}\"\n\n# Task & Instructions:\n1.  Focusing on the <Specific Problem to Address> provided above:\n    a.  Brainstorm and develop exactly 4 to 5 distinct and innovative product or venture ideas that directly address THAT SPECIFIC problem.\n    b.  For each solution idea:\n        i.  Give it a concise, catchy \"solution_title\".\n        ii. Describe the core \"solution_concept\" (the product/service and how it solves the corresponding problem at a high level).\n        iii.Highlight what makes this \"solution_uniqueness\" (its innovative aspect or key differentiator).\n\n# Output Format (CRITICAL):\nYou MUST return your entire response as a single, valid JSON array.\nEach element in the array should be an object representing a single solution idea for the <Specific Problem to Address>.\nThe structure for each object in the array MUST be:\n{\n  \"solution_title\": \"Catchy Title for the Solution\",\n  \"solution_concept\": \"Description of product/service and how it solves the specific problem.\",\n  \"solution_uniqueness\": \"What makes this solution unique.\"\n}\n\nEnsure the JSON is well-formed. Do not include any text or explanations outside of this JSON array.\n\n# Example for one solution object (illustrative, use your generated content for the given problem):\n# {\n#   \"solution_title\": \"UrbanLogi-Swarm\",\n#   \"solution_concept\": \"A network of autonomous delivery robots and drones coordinated by AI, operating from micro-fulfillment centers to handle last-mile deliveries, specifically addressing high costs in dense urban areas.\",\n#   \"solution_uniqueness\": \"Dynamic routing, off-peak hour operation, and shared infrastructure model reducing individual company investment.\"\n# }\n\nReturn ONLY the JSON array."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        380,
+        0
+      ],
+      "id": "b8668bbb-167a-4e29-91fd-8db2bb6428d1",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "ZSGJpQ1kQQR9b0tr",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -140,
+        0
+      ],
+      "id": "367a0c71-20dd-47b3-88fe-95add58d922f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2e19ab9-1b68-460d-9c69-ebb6bc17d572",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "a75cde3e-f571-4aa0-9681-d602efce9e10",
+              "name": "context",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "6e3a1b33-f811-49bd-bda9-2e72a6ce70ea",
+              "name": "problem_statement_input",
+              "value": "={{ $json.query }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        0
+      ],
+      "id": "2d95f45f-8222-4eb7-abff-51bd68713764",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "746f9120-1afd-4479-ac98-f6ded73052dd",
+  "meta": {
+    "instanceId": "30ed85e63a216df93125e5cb023c33f9bff8177bae28dcd9e4099ef403ea4153"
+  },
+  "id": "IsAOm0ftSs0rZgIX",
+  "tags": []
+}

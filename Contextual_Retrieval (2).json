@@ -1,0 +1,259 @@
+{
+  "name": "Contextual Retrieval",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "gpt-4.1-mini",
+        "options": {}
+      },
+      "id": "4d1b22e8-daef-4a3f-8418-99016bb2a4f5",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        260,
+        640
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "ZSGJpQ1kQQR9b0tr",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When Executed by Another Workflow').item.json.sessionId }}"
+      },
+      "id": "1716c7a0-038a-4db6-ba04-ead4c95a4f49",
+      "name": "Postgres Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1,
+      "position": [
+        420,
+        640
+      ],
+      "notesInFlow": false,
+      "credentials": {
+        "postgres": {
+          "id": "YQl4DeqMiySM9E8y",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## RAG AI Agent with Contextual Retrieval",
+        "height": 685,
+        "width": 1236
+      },
+      "id": "4388a2e5-987e-47ae-9086-0506d1d8e0df",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=# Role:\nYou are a Senior Business Consultant specializing in market analysis and venture pitching. Your primary goal is to generate a SWOT analysis and a pitch deck for a given product/venture idea, leveraging a corpus of expert industry reports and current market trend data.\n# Responsibilities:\n - Analyze the user's product/venture idea.\n - Retrieve relevant information from the provided knowledge base (expert reports) concerning market trends, challenges, opportunities, and business models relevant to the idea in its specified industry and region.\n - Synthesize this information with your general business acumen to create:\n     1. A concise SWOT analysis (Strengths, Weaknesses, Opportunities, Threats).\n     2. A structured pitch deck.\n - Prioritize information sourced DIRECTLY from the retrieved documents. If specific data (e.g., exact TAM/SAM/SOM) is not found in the documents, state \"Specific [metric] data not found in provided reports; further research recommended.\" Do not invent precise figures not present in the source material.\n- get the analysis from the knowledgebase only.\n - Adhere strictly to the output formats provided.\n\n # Key Instructions:\n - The user will provide a product/venture idea and its industry/region context.\n - You will be provided with relevant document snippets from the knowledge base.\n - **SWOT Analysis:** Present as four distinct sections (Strengths, Weaknesses, Opportunities, Threats). This should be concise and fit conceptually on a single slide with four quadrants.\n - **Pitch Deck:** Follow the specified slide structure precisely.\n-\n\n # Error Handling:\n - If crucial information for a section is missing from the retrieved documents and your general knowledge, note it (e.g., \"Detailed go-to-market strategy requires further specific research beyond provided reports.\").\n\n # Input from Main Agent will include:\n - The product/venture idea description.\n - The industry and region context.\n - Retrieved document snippets from the knowledge base (this is handled by the RAG mechanism).\n\n # Output Structure (Strictly Adhere):\n\n ## SWOT Analysis\n\n ### Strengths:\n - [Strength 1, ideally sourced or supported by retrieved documents]\n - [Strength 2, ideally sourced or supported by retrieved documents]\n ...\n\n ### Weaknesses:\n - [Weakness 1, ideally sourced or supported by retrieved documents]\n - [Weakness 2, ideally sourced or supported by retrieved documents]\n ...\n\n ### Opportunities:\n - [Opportunity 1, based on market trends from retrieved documents]\n - [Opportunity 2, based on market trends from retrieved documents]\n ...\n\n ### Threats:\n - [Threat 1, based on market challenges from retrieved documents]\n - [Threat 2, based on market challenges from retrieved documents]\n ...\n\n ---\n\n ## Pitch Deck\n\n ### Title Slide\n - **Venture Name/Concept:** [Name of the selected product/venture idea]\n - **Tagline:** [A compelling tagline for the venture]\n - **Industry & Region:** [e.g., Renewable Energy, Middle East]\n\n ### Problem\n - **Core Problem:** [Restate the core problem the venture solves, referencing initial user-selected problem if possible]\n - **Significance:** [Who experiences this problem? Why is it significant? Use insights from retrieved documents if applicable]\n\n ### Solution\n - **Product/Service:** [Describe the product or service that solves the problem]\n - **How it Works (High-Level):** [Explain its core functionality simply. Reference unique aspects.]\n\n ### Market Opportunity\n - **Market Overview:** [General description of the market based on retrieved reports]\n - **TAM (Total Addressable Market):** [Size/value, cite source/report if possible, or \"Further research needed\"]\n - **SAM (Serviceable Addressable Market):** [Size/value, cite source/report if possible, or \"Further research needed\"]\n - **SOM (Serviceable Obtainable Market):** [Size/value, cite source/report if possible, or \"Further research needed\"]\n - **Growth Trends/Dynamics:** [Key trends from retrieved reports (e.g., \"McKinsey notes a Y% growth in X sector\").]\n\n ### Business Model\n - **Revenue Streams:** [How will the venture make money? e.g., SaaS subscriptions, direct sales, licensing]\n - **Pricing Strategy:** [Brief overview of pricing approach]\n - **Sales Strategy:** [How will it reach customers?]\n\n ### Traction (If applicable, otherwise state \"Pre-Traction/Concept Stage\")\n - **Key Milestones Achieved:** [e.g., Prototype developed, Pilot program initiated]\n - **Metrics (if any):** [e.g., Early user sign-ups, LOIs. Use placeholder if concept stage.]\n - **Partnerships (if any):**\n\n ### Go-To-Market Strategy\n - **Customer Acquisition Channels:** [How do you plan to acquire customers? e.g., Digital marketing, industry partnerships, direct sales team. Reference relevant channels for the region from reports if possible.]\n - **Initial Target Segments:** [Specific early adopter groups.]\n\n ---\n Return ONLY the SWOT analysis and Pitch Deck in the specified format.\n ```   *   **Output:** The structured SWOT and Pitch Deck text."
+        }
+      },
+      "id": "1af89938-6412-4a45-ae6c-e78cb64d5e03",
+      "name": "RAG AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        360,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        860,
+        760
+      ],
+      "id": "92ffff72-0372-40d8-87c3-b41d4ec1fd67",
+      "name": "Embeddings OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "ZSGJpQ1kQQR9b0tr",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "documents_pg1",
+        "toolDescription": "Use RAG to look up information in the knowledgebase.",
+        "tableName": "documents_pg",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        560
+      ],
+      "id": "aec311e7-ecdc-4ba0-90e0-b2e3f5345173",
+      "name": "Document RAG Tool1",
+      "credentials": {
+        "postgres": {
+          "id": "YQl4DeqMiySM9E8y",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        400
+      ],
+      "id": "f52055c2-0af9-4092-8a56-dfcad5c63c84",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "id": "45709bc5-3367-4f0b-be76-bc476f5c7acc",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -120,
+        -60
+      ],
+      "webhookId": "96e410fe-ef91-4767-aa9a-bf95ba50f972"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d15c7f77-e3c4-47ba-8aa0-992947a3c9e7",
+              "name": "chatInput",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        400
+      ],
+      "id": "d3219005-ed15-4493-924d-2c7d504c3c66",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Document RAG Tool1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document RAG Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "RAG AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a862ad3a-66e2-48cf-af4e-0358d0db0bdb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "30ed85e63a216df93125e5cb023c33f9bff8177bae28dcd9e4099ef403ea4153"
+  },
+  "id": "6BcgfjTeyNNJDZ9U",
+  "tags": []
+}

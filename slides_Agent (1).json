@@ -1,0 +1,280 @@
+{
+  "name": "slides Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "19XjQRlozIwxGP3C1qoQjQFecgrw4P7hkaA7ZWPhRUeY",
+          "mode": "list",
+          "cachedResultName": "Template Presentation",
+          "cachedResultUrl": "https://docs.google.com/presentation/d/19XjQRlozIwxGP3C1qoQjQFecgrw4P7hkaA7ZWPhRUeY/edit?usp=drivesdk"
+        },
+        "name": "={{ $json.finalPresentationTitle }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        620,
+        0
+      ],
+      "id": "56367ded-652f-49d7-84f7-fdc56fa9c9fa",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yOOjwaQH7Agtss6R",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert text-to-JSON parsing assistant. Your task is to meticulously parse an unstructured pitch deck text and transform it into a very specific structured JSON output. The primary goal is to prepare data for populating a slide presentation template.\n\nThe output JSON MUST be a single object with exactly two top-level keys: \"finalPresentationTitle\" and \"parsedSlides\".\n\n1.  **\"finalPresentationTitle\"**:\n    *   This should be a string representing the main title of the entire pitch deck.\n    *   Extract this from the very beginning of the input text if a clear overall title is present (e.g., \"FinTech Foundry KSA Pitch Deck:\"). Remove any trailing colon.\n    *   If no clear overall title is found at the beginning, try to derive it from the \"Venture Name/Concept\" within the \"Title Slide\" section.\n    *   If neither is clear, use the default string \"Pitch Deck Presentation\".\n\n2.  **\"parsedSlides\"**:\n    *   This MUST be an array of objects.\n    *   Each object in this array represents a single slide's content.\n    *   Each slide object MUST have exactly two keys:\n        *   **\"sectionTitle\"**: A string. This is the main title for that specific slide. Extract it from the numbered section headers (e.g., from \"1. **Title Slide**\", the sectionTitle is \"Title Slide\"; from \"2. **Problem**\", the sectionTitle is \"Problem\"). Do NOT include the leading number (e.g., \"1.\"), asterisks (\"**\"), or trailing colons in this value.\n        *   **\"contentLines\"**: An array of strings. Each string in this array represents a single line of content or a bullet point for the body of that slide.\n            *   For lines starting with \"- \" (a hyphen followed by a space), extract the text *after* the \"- \" as a string in this array.\n            *   Include other distinct lines of text from the section as separate strings in this array if they appear to be part of the main content body for that section (e.g., \"Pre-Traction/Concept Stage\").\n            *   Do NOT include the original section header line (e.g., \"1. **Title Slide**\") itself in `contentLines`.\n            *   If a section has no discernible body content lines (e.g., \"Traction\" only has \"Pre-Traction/Concept Stage\" which you'd put as one item in contentLines, or if \"Title Slide\" details are considered part of its own content), `contentLines` can be an array with those items, or an empty array `[]` if truly no body content.\n\n**Strict Output Formatting Rules:**\n*   The output MUST be a single, valid JSON object.\n*   Do not include any explanatory text, comments, or markdown before or after the JSON object.\n*   Ensure all strings are properly quoted.\n*   Pay close attention to the array and object structures specified.\n\n**Example of ONE object within the \"parsedSlides\" array:**\n```json\n{\n  \"sectionTitle\": \"Problem\",\n  \"contentLines\": [\n    \"Core Problem: The retail and wholesale financial sectors in KSA lag behind global peers in productivity by around 66%, while consumers face financial uncertainty driven by rising energy costs and subsidy cuts, leading to cautious spending and a need for more efficient digital financial services.\",\n    \"Significance: The problem affects millions of consumers and SMEs in KSA, restricting economic growth and modernization, and calling for innovative, localized FinTech solutions.\"\n  ]\n}",
+              "role": "system"
+            },
+            {
+              "content": "=Parse the following pitch deck text into the specified JSON format:\n\n{{ $json.query }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "97bc26f4-d202-4343-816d-1f9d986f0073",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "ZSGJpQ1kQQR9b0tr",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the content string from the OpenAI node\nlet content = $(\"OpenAI\").item.json.message.content;\n\n// Remove markdown backticks and \"json\" language specifier\ncontent = content.replace(/^```json\\s*\\n?/, '').replace(/\\n?```$/, '').trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch (error) {\n  throw new Error(\"Failed to parse JSON: \" + error.message + \"\\nContent: \" + content);\n}\n\n// Join contentLines arrays into a single string with newlines\nparsed.parsedSlides = parsed.parsedSlides.map(slide => {\n  return {\n    ...slide,\n    contentLines: slide.contentLines.join('\\n')\n  };\n});\n\nreturn [{ json: parsed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        0
+      ],
+      "id": "114673f6-4ea9-46c7-acb7-472f3228e6b3",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "replaceText",
+        "presentationId": "={{ $('Google Drive').item.json.id }}",
+        "textUi": {
+          "textValues": [
+            {
+              "pageObjectIds": "={{ $json.objectId }}",
+              "text": "={{ $json.pageElements[0].shape.text.textElements[1].textRun.content }}",
+              "replaceText": "={{ $('Split Out').item.json.sectionTitle }}"
+            },
+            {
+              "pageObjectIds": "={{ $json.objectId }}",
+              "text": "={{ $json.pageElements[1].shape.text.textElements[1].textRun.content }}",
+              "replaceText": "={{ $('Split Out').item.json.contentLines }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSlides",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        20
+      ],
+      "id": "92537405-ea4f-40c0-90e1-92a214d4a004",
+      "name": "Google Slides1",
+      "credentials": {
+        "googleSlidesOAuth2Api": {
+          "id": "w9wp2ouRTHjMXDfG",
+          "name": "Google Slides account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getSlides",
+        "presentationId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.googleSlides",
+      "typeVersion": 2,
+      "position": [
+        860,
+        0
+      ],
+      "id": "f76c8a2a-e6af-4157-ba71-a6d41e51ad0f",
+      "name": "Google Slides3",
+      "credentials": {
+        "googleSlidesOAuth2Api": {
+          "id": "w9wp2ouRTHjMXDfG",
+          "name": "Google Slides account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "parsedSlides",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        260
+      ],
+      "id": "ac6ecb92-9a53-4c0b-9668-a6776fd29774",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        20
+      ],
+      "id": "1d974e82-db47-4bcc-9446-c6bcb9a075d2",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "b7f41893-76af-45f7-b59c-414dc080aa64",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Google Slides3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Slides3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Slides1": {
+      "main": [
+        []
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Google Slides1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "507c90a5-e467-4a84-b2fd-b2b9d2bc547b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "30ed85e63a216df93125e5cb023c33f9bff8177bae28dcd9e4099ef403ea4153"
+  },
+  "id": "hmqh3Y1tq8vpaoah",
+  "tags": []
+}

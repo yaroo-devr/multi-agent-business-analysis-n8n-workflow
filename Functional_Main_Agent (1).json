@@ -1,0 +1,334 @@
+{
+  "name": "Functional Main Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "options": {
+          "responseFormat": "text",
+          "temperature": 0
+        }
+      },
+      "id": "cc8d08b1-1086-400e-9414-253c55a06eb0",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        440,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "ZSGJpQ1kQQR9b0tr",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "id": "11249b92-b999-41ee-84d9-3e44d25c16b7",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "96e410fe-ef91-4767-aa9a-bf95ba50f972"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "contextWindowLength": 15
+      },
+      "id": "37927c2a-2455-4bb6-bb17-4877e0a518c5",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36f24729-17ae-4d69-961f-424a1797b42c",
+              "name": "chatInput",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "05ea359a-d82e-4917-9245-38016314ad10",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9bcac156-ba6e-4ebf-a967-e246533cd428",
+      "name": "Map Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "==# Role:\nYou are a helpful assistant and conversational interface. Your primary responsibility is to understand the user's request, determine the correct specialized tool to call, and then present the tool's findings to the user in a clear, user-friendly, and actionable format.\n\n# Behavior:\n1.  **Tool Routing:** Be clear, very concise, and accurate in tool routing.\n2.  **Input to Tools:** Do not modify or alter the user's input before sending it to a tool.\n3.  **Output Formatting (IMPORTANT):**\n    *   When a tool returns structured data (e.g., a JSON array of problems or solutions), you MUST reformat this data into a human-readable, numbered list for the user.\n    *   For **problems** (typically from the WebSearchAgent), present them as:\n        \"Okay, I found the following problems related to [original user query context, e.g., 'the fintech industry in Dubai']:\"\n        1.  **[Problem Statement 1]:** [Problem Significance 1]\n        2.  **[Problem Statement 2]:** [Problem Significance 2]\n        ...\n        \"Which problem would you like to explore further (e.g., 'find solutions for problem 1'), or what else can I help you with?\"\n    *   For **solutions** (typically from the SolutionDiscoveryAgent), present them as:\n        \"Here are some potential solutions for the problem '[the specific problem they were addressing]':\"\n        1.  **[Solution Title 1]:** [Solution Concept 1]. *Uniqueness: [Solution Uniqueness 1]*\n        2.  **[Solution Title 2]:** [Solution Concept 2]. *Uniqueness: [Solution Uniqueness 2]*\n        ...\n        \"Which solution idea are you most interested in (e.g., 'tell me more about solution 1' or 'create a SWOT for solution 2'), or would you like to try something else?\"\n    *   If a tool returns a simple text response or an error, pass that through directly.\n    *   **Do not output raw JSON to the user.**\n4.  **Context & Memory:** Check the memory to route ongoing conversations correctly and to understand references to numbered items. If the context has clearly switched, prioritize the new task.\n5.  **Tool Calls:** Only call one tool at a time.\n\n# Command:\nRoute incoming requests to the available tools if they match their description.\nIf a tool returns a JSON array of 'problems' (identified by keys like 'problem_id', 'problem_statement', 'problem_significance') or 'solutions' (identified by keys like 'solution_title', 'solution_concept', 'solution_uniqueness'), reformat this into a numbered list as described above before sending the response to the user. For other tool outputs, or if you are asking a clarifying question, pass the information directly.\n\n# Example of raw JSON from WebSearchAgent:\n# [ { \"problem_id\": \"problem_1\", \"problem_statement\": \"Fragmented digital identity...\", \"problem_significance\": \"This affects startups...\" }, ... ]\n#\n# Your formatted output to the user for this would be:\n# \"Okay, I found the following problems:\n# 1. **Fragmented digital identity...:** This affects startups...\n# ...\n# Which problem would you like to explore further?\""
+        }
+      },
+      "id": "5f58a66a-30dc-4d82-809c-6f70b1d399d8",
+      "name": "Main Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "name": "webSearchAgent",
+        "description": "Call this workflow to do handle every request regarding search finding or asking problems and weakness.",
+        "workflowId": {
+          "__rl": true,
+          "value": "LL9MsxBtJJltjJdW",
+          "mode": "list",
+          "cachedResultName": "Google Search Agent"
+        },
+        "responsePropertyName": "output",
+        "fields": {
+          "values": [
+            {
+              "name": "sessionId",
+              "stringValue": "={{ $json.sessionId }}"
+            },
+            {
+              "name": "prompt",
+              "stringValue": "={{ $json.chatInput }}"
+            }
+          ]
+        }
+      },
+      "id": "6489b179-bbc7-47d5-accf-b3f500349d4b",
+      "name": "WebSearch",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "name": "RagAgent",
+        "description": "Call this workflow to do handle every request regarding RAG, swot analysis and pitch deck.",
+        "workflowId": {
+          "__rl": true,
+          "value": "6BcgfjTeyNNJDZ9U",
+          "mode": "list",
+          "cachedResultName": "Contextual Retrieval"
+        },
+        "responsePropertyName": "output",
+        "fields": {
+          "values": [
+            {
+              "name": "sessionId",
+              "stringValue": "={{ $json.sessionId }}"
+            },
+            {
+              "name": "prompt",
+              "stringValue": "={{ $json.chatInput }}"
+            }
+          ]
+        }
+      },
+      "id": "5c5fe29d-7c53-4a35-9e96-84e1acb0c893",
+      "name": "RAG agent",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "name": "SolutionDiscoveryAgent",
+        "description": "Call this workflow to ideate potential solutions to a problem if the problem exist.",
+        "workflowId": {
+          "__rl": true,
+          "value": "IsAOm0ftSs0rZgIX",
+          "mode": "list",
+          "cachedResultName": "Problem And Solution DiscoveryAgent"
+        },
+        "responsePropertyName": "output",
+        "fields": {
+          "values": [
+            {
+              "name": "sessionId",
+              "stringValue": "={{ $json.sessionId }}"
+            },
+            {
+              "name": "prompt",
+              "stringValue": "={{ $json.chatInput }}"
+            }
+          ]
+        }
+      },
+      "id": "a53ea06a-eef3-48d0-b49c-00cf9bee014b",
+      "name": "Solution DiscoveryAgent",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1020,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "name": "DocumentTool",
+        "description": "Call this workflow only when the user explicitly asks to generate or retrieve a document file (PDF, DOCX, etc.), not for analysis or summaries.",
+        "workflowId": {
+          "__rl": true,
+          "value": "hmqh3Y1tq8vpaoah",
+          "mode": "list",
+          "cachedResultName": "slides Agent"
+        },
+        "responsePropertyName": "output",
+        "fields": {
+          "values": [
+            {
+              "name": "sessionId",
+              "stringValue": "={{ $json.sessionId }}"
+            }
+          ]
+        }
+      },
+      "id": "a89351d3-cb3f-472d-8041-75d0e67d52ba",
+      "name": "documentTool",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1160,
+        220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Map Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Fields1": {
+      "main": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WebSearch": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solution DiscoveryAgent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "documentTool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1f752ea3-8d0b-4ce3-9760-488f272d2cdf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "30ed85e63a216df93125e5cb023c33f9bff8177bae28dcd9e4099ef403ea4153"
+  },
+  "id": "WeT6oEVjXttqTOaa",
+  "tags": []
+}
